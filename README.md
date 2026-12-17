@@ -35,7 +35,7 @@ candidate-gene screening and SVP/DAM phylogenies.
 | `01_genotyping/c_concordance_filter_and_marker_rescue` | Platform-concordance filter (>= 90% of duplicate pairs within one dosage step), Ra03 masking, the final 12,740-marker file, marker counts for Table S1 | `CH2_Rescue_and_Reanalyze_GWAS.R`, `CH2_Marker_Rescue_and_Map.R`, `CH2_Genotype_Pipeline_Counts.R`, `CH2_Marker_Counts_Check.R` |
 | `01_genotyping/d_platform_comparison_separate_updog` | Re-run requested for the manuscript: each platform through updog separately, platform agreement for the 28 paired genotypes, marker-density figures, read depth, merged dosage file. Has its own README | `00`-`09`, `run_all.slurm` |
 | `02_duplicate_genotypes` | Finds samples with near-identical genotypes under different names, checks which name matches its recorded parents in the G matrix, and shows the GWAS with and without them | `CH2_Pair_Dosage_Check.R`, `CH2_Verify_Duplicate_Table.R`, `CH2_Exclusion_Comparison.R` |
-| `03_phenotypes_and_BLUEs/a_chill_accumulation` | Temperature and chill accumulation (0 to 7.2 °C from the first hour at or below -2.2 °C) at each cutting collection | `Fig_Temperature_Chill_Collections.R`, `CH2_Chill_Accumulation_Figure.R` |
+| `03_phenotypes_and_BLUEs/a_chill_accumulation` | Temperature and chill accumulation (0 to 7.2 °C from the first hour at or below -2.2 °C) at each cutting collection, under four chill models | `Fig1_chill_models.py`, `Fig_Temperature_Chill_Collections.R`, `CH2_Chill_Accumulation_Figure.R` |
 | `03_phenotypes_and_BLUEs/b_BLUEs` | Forced budbreak BLUEs per experiment (RCBD, genotype + block fixed, >= 3 blocks) and combined (block nested in experiment); field budbreak pooled over years; master phenotype sheet | `Forcing_Budbreak_BLUEs_and_Models.R`, `CH2_Make_BLUEs.R`, `build_master_phenotype.R` |
 | `03_phenotypes_and_BLUEs/c_distributions_and_correlations` | Phenotype histograms, trait correlations, comparison with flowering-date BLUEs, Table 2 check | `CH2_Field_Budbreak_Histograms_2025_2026.R`, `CH2_Forced_Budbreak_Histograms.R`, `CH2_Correlation_Field10_90_vs_LowChill.R` |
 | `04_population_structure` | DAPC, BIC for K = 1 to 10 (Fig. 7) | `CH2_DAPC_BIC_Panel.R`, `CH2_DAPC_K2_Filtered_Standalone.R` |
@@ -46,6 +46,85 @@ candidate-gene screening and SVP/DAM phylogenies.
 | `05_GWAS/e_checks` | Recompute Table S1 counts, Table 3 scores and R2 from the saved outputs | `CH2_Check_*.R` |
 | `06_candidate_genes` | Genes in the 'Hillquist' v1.2 annotation near the peak markers, by dormancy/flowering gene class; locus-zoom plots | `Dormancy_Gene_Scan.R`, `LocusZoom_and_CandidateGenes.R` |
 | `07_phylogeny_SVP_DAM` | MADS-box proteins from seven Rosaceae proteomes (179 proteins), NJ tree of all and ML tree of the 45-protein SVP/DAM clade (ape, phangorn, msa); Fig. 12 and Fig. S6 | `CH2_SVP_DAM_Phylogeny_Pipeline.sh`, `CH2_SVP_DAM_Phylogeny_v2.R`, `Fig12_SVP_DAM_ML_tree.R`, `FigS6_*` |
+
+## What each step produces
+
+Figures from the thesis chapter, grouped by the folder whose scripts draw them.
+
+### 01 Genotyping: markers across the genome
+
+![Gene and marker density](docs/figures/fig06_gene_and_marker_density.png)
+Gene density in 'Hillquist' and density of the 12,734 variable GWAS markers per Mb (thesis Fig. 6).
+Made by `05_GWAS/a_phenotypes_DAPC_state/CH2_Final_GWAS_NoLug_QK.R`.
+
+![Marker rescue](docs/figures/marker_rescue_before_after.png)
+Markers per Mb before (9,468, exact-match platform filter) and after (12,740) relaxing the filter to agreement
+within one dosage step and masking the collapsed Flex-Seq calls on Ra03.
+Made by `01_genotyping/c_concordance_filter_and_marker_rescue/CH2_Marker_Rescue_and_Map.R`.
+
+### 03 Phenotypes and BLUEs
+
+![Chill accumulation](docs/figures/fig01_chill_accumulation.png)
+Air temperature and cumulative chill in both winters under four chill models, with the cutting collection
+dates (Fig. 1). Made by `03_phenotypes_and_BLUEs/a_chill_accumulation/Fig1_chill_models.py`.
+
+![Field budbreak by fruiting habit](docs/figures/fig02_field_budbreak_FF_PF.png)
+Field 10% and 90% budbreak in 2025 and 2026, floricane- (FF) vs primocane-fruiting (PF) genotypes (Fig. 2).
+Made by `05_GWAS/a_phenotypes_DAPC_state/CH2_Final_GWAS_NoLug_QK.R`.
+
+![Forced budbreak BLUEs](docs/figures/fig03_forced_budbreak_BLUEs.png)
+BLUEs of forced budbreak in each forcing experiment and all four combined (Fig. 3).
+Made by `03_phenotypes_and_BLUEs/c_distributions_and_correlations/CH2_Forced_Budbreak_Histograms.R`.
+
+![Field budbreak by year](docs/figures/fig04_field_budbreak_by_year.png)
+Field budbreak by genotype in each year; the three very early 2026 genotypes set to day 45 in orange (Fig. 4).
+Made by `03_phenotypes_and_BLUEs/c_distributions_and_correlations/CH2_Field_Budbreak_Histograms_2025_2026.R`.
+
+![Trait correlations](docs/figures/fig05_trait_correlations.png)
+Pairwise relationships among field and forced budbreak traits (Fig. 5).
+Made by `03_phenotypes_and_BLUEs/c_distributions_and_correlations/CH2_Correlation_Field10_90_vs_LowChill.R`.
+
+### 04 Population structure
+
+![DAPC](docs/figures/fig07_DAPC_BIC.png)
+PCA, DAPC (K = 2), cluster membership and BIC for K = 1 to 10 (Fig. 7).
+Made by `05_GWAS/a_phenotypes_DAPC_state/CH2_Final_GWAS_NoLug_QK.R` (PCA, DAPC) and
+`04_population_structure/CH2_DAPC_BIC_Panel.R` (BIC panel).
+
+### 05 GWAS
+
+![Manhattan, field budbreak](docs/figures/fig08_manhattan_field.png)
+Field 10% (a) and 90% (b) budbreak: additive (circles) and 1-dom (triangles) models, dashed lines are the
+1,000-permutation thresholds (Fig. 8). The forcing experiments (Figs. 9 to 11) are drawn the same way:
+
+![Manhattan, all forcing experiments](docs/figures/fig11_manhattan_forced_all.png)
+
+Made by `05_GWAS/c_figures_and_tables/Fig_Manhattan_stacked_final.R` from the saved permutation results of
+`05_GWAS/b_permutation_GWAS/CH2_Permutation_GWAS_RESCUED.R`.
+
+![QQ plots by chromosome](docs/figures/figS1_QQ_by_chromosome.png)
+QQ plots for all chromosomes and each chromosome, with genomic inflation per model (Figs. S1 to S4).
+Made by `05_GWAS/c_figures_and_tables/CH2_Plots_and_Master_Table.R`.
+
+![LD decay](docs/figures/figS5_LD_decay.png)
+LD decay: r2 falls to 0.1 at about 2 Mb, which sets the candidate-gene window (Fig. S5).
+Made by `05_GWAS/d_LD_decay/` (`CH2_SNP_LD_Summary.R` draws the pairs; `ld_fit.py` fits the curve).
+
+### 06 Candidate genes
+
+No figure: the scripts write tables of annotated genes near each peak marker, by gene class (dormancy or
+MADS-box, flowering time or vernalization, cold response, gibberellin metabolism). The thesis tables
+(Table 4, Table S7) were assembled from these scans.
+
+### 07 Phylogeny
+
+![SVP/DAM tree](docs/figures/fig12_SVP_DAM_ML_tree.png)
+Maximum-likelihood tree of the 45 SVP/DAM-like proteins; the Ra05 candidates are in orange (Fig. 12).
+Made by `07_phylogeny_SVP_DAM/Fig12_SVP_DAM_ML_tree.R` from the tree built by `CH2_SVP_DAM_Phylogeny_v2.R`.
+
+![MADS-box tree](docs/figures/figS6_MADS_NJ_tree.png)
+Neighbor-joining tree of all 179 MADS-box proteins with the SVP/DAM clade shaded (Fig. S6).
+Made by `07_phylogeny_SVP_DAM/FigS6_MADS_NJ_tree.py`.
 
 `RESCUED` in a file name is a legacy label for the final 12,740-marker set: those scripts are the primary
 analysis, not a side analysis.

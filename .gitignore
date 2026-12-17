@@ -1,0 +1,10 @@
+# Data and outputs are kept out of the repository
+*.vcf
+*.vcf.gz
+*.csv.gz
+*.rds
+*.RData
+.Rhistory
+*_updog_batches/
+*.AD.tsv
+*_AD.tsv

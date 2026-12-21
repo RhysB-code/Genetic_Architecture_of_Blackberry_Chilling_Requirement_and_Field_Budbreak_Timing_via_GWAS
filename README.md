@@ -14,11 +14,16 @@ candidate-gene screening and SVP/DAM phylogenies.
 
 - **Panel:** 446 genotypes with marker data; 380 with field budbreak data used in the GWAS, 299 of them also
   in at least one forcing (chilling-requirement) experiment.
-- **Markers:** Capture-Seq (RAPiD Genomics) and Flex-Seq (LGC) dosages from updog, merged on the markers the
-  two platforms share: 12,740 markers, 12,734 variable. On Ra03 28.25 to 38.17 Mb, Flex-Seq calls that
-  collapsed to dosage 1 were set to missing (results in that window are exploratory).
-- **Population structure:** DAPC (adegenet), K = 2 on 6,061 markers, 60 PCs; the cluster 2 membership
-  probability is the Q covariate.
+- **Markers (manuscript, Dec 2026):** each platform run through updog separately (Capture-Seq ARK_133903, 619
+  samples; Flex-Seq, 210 samples), then merged on the SNPs both share at the same position with the same two
+  alleles and where >= 90% of the 28 genotypes sequenced on both platforms agree within one dosage: 13,381 SNPs
+  (13,341 on Ra01 to Ra07). A genotype sequenced on both platforms takes the platform with the higher read depth.
+  No masking on Ra03 is needed in this set (both platforms call dosage 1 at the same rate there).
+- **Markers (thesis version):** 12,740 shared markers from the earlier merge, with Flex-Seq calls on Ra03
+  28.25 to 38.17 Mb set to missing. Kept for reference (`RESCUED` scripts).
+- **Population structure:** DAPC (adegenet), K = 2, 60 PCs; the cluster 2 membership probability is the Q
+  covariate. Redone on the 13,381-SNP set (8,182 markers after MAF and missing-data filters); 441 of 446
+  genotypes keep the same cluster as the thesis DAPC.
 - **GWAS:** GWASpoly, ploidy 4, LOCO kinship, Q + K, MAF 0.05, geno.freq 0.98, additive and 1-dom models.
   Thresholds from 1,000 permutations per trait and model (genome-wide alpha = 0.05). Seven runs: field 10% and
   90% budbreak (2025-26 pooled), forcing experiments 1.1, 1.2, 2.1 and 2.2, and all four combined.
@@ -32,15 +37,15 @@ candidate-gene screening and SVP/DAM phylogenies.
 | `FlexSeq HPC Pipeline`, `FlexSeq_Dogify.R` (repo root) | Flex-Seq: VCF to updog dosages on the AHPCC cluster | (original upload) |
 | `01_genotyping/a_captureseq_freebayes_filter` | Filters the FreeBayes-based Capture-Seq updog file with the same rules as Flex-Seq | `filter_captureseq_freebayes.R` |
 | `01_genotyping/b_shared_marker_file` | Builds the shared-marker GWAS file: cultivar/selection aliases, same name on both platforms, one entry per plant (higher read depth kept), PF markers added | `cultivar_aliases_master.R`, `build_final_merged_genotype_file_v2.R`, `apply_aliases_rebuild_overlap.R`, `Von_Pick_By_Read_Depth.R`, `CH2_Add_PF_Markers_To_Overlap.R` |
-| `01_genotyping/c_concordance_filter_and_marker_rescue` | Platform-concordance filter (>= 90% of duplicate pairs within one dosage step), Ra03 masking, the final 12,740-marker file, marker counts for Table S1 | `CH2_Rescue_and_Reanalyze_GWAS.R`, `CH2_Marker_Rescue_and_Map.R`, `CH2_Genotype_Pipeline_Counts.R`, `CH2_Marker_Counts_Check.R` |
-| `01_genotyping/d_platform_comparison_separate_updog` | Re-run requested for the manuscript: each platform through updog separately, platform agreement for the 28 paired genotypes, marker-density figures, read depth, merged dosage file. Has its own README | `00`-`09`, `run_all.slurm` |
+| `01_genotyping/c_concordance_filter_and_marker_rescue` | Platform-concordance filter (>= 90% of duplicate pairs within one dosage step), Ra03 masking, the 12,740-marker thesis file, marker counts for Table S1 | `CH2_Rescue_and_Reanalyze_GWAS.R`, `CH2_Marker_Rescue_and_Map.R`, `CH2_Genotype_Pipeline_Counts.R`, `CH2_Marker_Counts_Check.R` |
+| `01_genotyping/d_platform_comparison_separate_updog` | Re-run requested for the manuscript: each platform through updog separately, platform agreement for the 28 paired genotypes, marker-density figures, read depth, merged dosage file, and the supplemental dosage-agreement figure. Has its own README | `00`-`09`, `run_all.slurm`, `make_figS_dosage_agreement.py` |
 | `02_duplicate_genotypes` | Finds samples with near-identical genotypes under different names, checks which name matches its recorded parents in the G matrix, and shows the GWAS with and without them | `CH2_Pair_Dosage_Check.R`, `CH2_Verify_Duplicate_Table.R`, `CH2_Exclusion_Comparison.R` |
 | `03_phenotypes_and_BLUEs/a_chill_accumulation` | Temperature and chill accumulation (0 to 7.2 °C from the first hour at or below -2.2 °C) at each cutting collection, under four chill models | `Fig1_chill_models.py`, `Fig_Temperature_Chill_Collections.R`, `CH2_Chill_Accumulation_Figure.R` |
 | `03_phenotypes_and_BLUEs/b_BLUEs` | Forced budbreak BLUEs per experiment (RCBD, genotype + block fixed, >= 3 blocks) and combined (block nested in experiment); field budbreak pooled over years; master phenotype sheet | `Forcing_Budbreak_BLUEs_and_Models.R`, `CH2_Make_BLUEs.R`, `build_master_phenotype.R` |
 | `03_phenotypes_and_BLUEs/c_distributions_and_correlations` | Phenotype histograms, trait correlations, comparison with flowering-date BLUEs, Table 2 check | `CH2_Field_Budbreak_Histograms_2025_2026.R`, `CH2_Forced_Budbreak_Histograms.R`, `CH2_Correlation_Field10_90_vs_LowChill.R` |
 | `04_population_structure` | DAPC, BIC for K = 1 to 10 (Fig. 7) | `CH2_DAPC_BIC_Panel.R`, `CH2_DAPC_K2_Filtered_Standalone.R` |
-| `05_GWAS/a_phenotypes_DAPC_state` | Assembles the GWAS phenotypes and Q, runs the DAPC, saves `CH2_Final_state.rds` | `CH2_Final_GWAS_NoLug_QK.R` |
-| `05_GWAS/b_permutation_GWAS` | **Final GWAS**: seven runs, 1,000-permutation thresholds, loci and peak markers, R2 by `fit.QTL` (run on the HPC) | `CH2_Permutation_GWAS_RESCUED.R`, `run_ch2_permutation_RESCUED.sbatch` |
+| `05_GWAS/a_phenotypes_DAPC_state` | Assembles the GWAS phenotypes and Q, runs the DAPC, saves `CH2_Final_state.rds`; `CH2_Prepare_13381_inputs.R` builds the 13,381-SNP GWAS file from the merged dosage file and redoes the DAPC on it | `CH2_Final_GWAS_NoLug_QK.R`, `CH2_Prepare_13381_inputs.R` |
+| `05_GWAS/b_permutation_GWAS` | **Final GWAS**: seven runs, 1,000-permutation thresholds, loci and peak markers, R2 by `fit.QTL` (run on the HPC). `_13381` = manuscript re-run on the separate-updog merged set; `RESCUED` = thesis version | `CH2_Permutation_GWAS_13381.R`, `run_ch2_permutation_13381.sbatch`, `CH2_Permutation_GWAS_RESCUED.R` |
 | `05_GWAS/c_figures_and_tables` | Manhattan and QQ plots, stacked Manhattan figures, results tables (Table 3, S3, S4), chromosome peak maps | `CH2_Plots_and_Master_Table.R`, `Fig_Manhattan_stacked_final.R`, `CH2_Build_Tables_S3_S4.R` |
 | `05_GWAS/d_LD_decay` | LD decay (r2 of dosages for random marker pairs, spline as in `GWASpoly::LD.plot`) | `CH2_SNP_LD_Summary.R`, `ld_*.py` |
 | `05_GWAS/e_checks` | Recompute Table S1 counts, Table 3 scores and R2 from the saved outputs | `CH2_Check_*.R` |
@@ -126,8 +131,8 @@ Made by `07_phylogeny_SVP_DAM/Fig12_SVP_DAM_ML_tree.R` from the tree built by `C
 Neighbor-joining tree of all 179 MADS-box proteins with the SVP/DAM clade shaded (Fig. S6).
 Made by `07_phylogeny_SVP_DAM/FigS6_MADS_NJ_tree.py`.
 
-`RESCUED` in a file name is a legacy label for the final 12,740-marker set: those scripts are the primary
-analysis, not a side analysis.
+`RESCUED` in a file name marks the thesis analysis on the 12,740-marker set. `13381` marks the manuscript
+re-run on the separate-updog merged set, which replaces it as the primary analysis once its permutations finish.
 
 ## Running the code
 

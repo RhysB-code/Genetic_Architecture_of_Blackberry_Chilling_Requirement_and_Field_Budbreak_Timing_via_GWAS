@@ -13,7 +13,7 @@ reused for similar GWAS in the program (new traits, new genotyping batches).
 
 1. `01_genotyping`: vendor VCFs -> updog dosages -> one shared-marker file for both platforms.
    - `b_shared_marker_file`: the merged Capture-Seq + Flex-Seq "Overlap" file used for the thesis GWAS.
-   - `c_concordance_filter_and_marker_rescue`: platform-agreement filter and the final 12,740-marker set.
+   - `c_concordance_filter_and_marker_rescue`: platform-agreement filter and the 12,740-marker thesis set.
    - `d_platform_comparison_separate_updog`: each platform through updog separately, platform agreement,
      marker-density figures, read depth, and `07_merge_platforms.R` (merged dosage file). Own README.
 2. `02_duplicate_genotypes`: catch samples that are the same plant under two names (near-identical
@@ -35,14 +35,19 @@ reused for similar GWAS in the program (new traits, new genotyping batches).
 - Use the same name for the same plant on both platforms (released selections -> cultivar names).
   Name matching ignores case, `-`, `_` and spaces; write names with `_` (A_2538T, not A-2538T).
 - Platform-agreement filter: keep a shared marker if >= 90% of paired genotypes agree within one dosage step.
+- Final marker set (manuscript, Dec 2026): 13,381 SNPs from the separate-updog merge (`Merged_postmean_shared_agree90`),
+  built by `05_GWAS/a_phenotypes_DAPC_state/CH2_Prepare_13381_inputs.R`. No Ra03 masking in this set.
 - Population structure: DAPC, K = 2; the Cluster_2 membership probability is Q (it tracks PF vs FF habit).
+  Redo the DAPC whenever the marker set changes (MAF >= 0.05, <= 10% missing, 60 PCs, seed 2026).
 - GWAS: GWASpoly, ploidy 4, LOCO kinship, Q + K, MAF 0.05, geno.freq 0.98, additive + 1-dom, 1-dom markers
   need >= 10 genotypes in the smaller class; thresholds from 1,000 permutations per trait x model (alpha 0.05).
   Permutations take days: agree on the final runs before starting them.
 - BLUEs: fixed-effect RCBD (genotype + block), marginal means with `emmeans`; a genotype needs >= 3 blocks;
   combined BLUEs use block nested in experiment. Never average BLUEs directly.
 - Field dates as day of year; check the year of every date.
-- `RESCUED` in a file name = the final marker set and final analysis, not a side analysis.
+- `RESCUED` in a file name = the thesis analysis (12,740 markers); `13381` = the manuscript re-run that replaces it.
+- Manuscript figures use blinded selection codes (column 'Names to use in manuscripts' in the lab's codes sheet);
+  keep original names in working files until the final version. The codes sheet is never committed.
 
 ## Data rules
 

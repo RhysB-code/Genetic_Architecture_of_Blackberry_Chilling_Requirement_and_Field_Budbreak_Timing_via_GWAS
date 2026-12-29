@@ -46,7 +46,7 @@ candidate-gene screening and SVP/DAM phylogenies.
 | `04_population_structure` | DAPC, BIC for K = 1 to 10 (Fig. 7) | `CH2_DAPC_BIC_Panel.R`, `CH2_DAPC_K2_Filtered_Standalone.R` |
 | `05_GWAS/a_phenotypes_DAPC_state` | Assembles the GWAS phenotypes and Q, runs the DAPC, saves `CH2_Final_state.rds`; `CH2_Prepare_13381_inputs.R` builds the 13,381-SNP GWAS file from the merged dosage file and redoes the DAPC on it | `CH2_Final_GWAS_NoLug_QK.R`, `CH2_Prepare_13381_inputs.R` |
 | `05_GWAS/b_permutation_GWAS` | **Final GWAS**: seven runs, 1,000-permutation thresholds, loci and peak markers, R2 by `fit.QTL` (run on the HPC). `_13381` = manuscript re-run on the separate-updog merged set; `RESCUED` = thesis version | `CH2_Permutation_GWAS_13381.R`, `run_ch2_permutation_13381.sbatch`, `CH2_Permutation_GWAS_RESCUED.R` |
-| `05_GWAS/c_figures_and_tables` | Manhattan and QQ plots, stacked Manhattan figures, results tables (Table 3, S3, S4), chromosome peak maps | `CH2_Plots_and_Master_Table.R`, `Fig_Manhattan_stacked_final.R`, `CH2_Build_Tables_S3_S4.R` |
+| `05_GWAS/c_figures_and_tables` | Manhattan and QQ plots, stacked Manhattan figures, results tables (Table 3, S3, S4), chromosome peak maps | `CH2_Plots_and_Master_Table_13381.R` (manuscript), `CH2_Plots_and_Master_Table.R` (thesis), `Fig_Manhattan_stacked_final.R`, `CH2_Build_Tables_S3_S4.R` |
 | `05_GWAS/d_LD_decay` | LD decay (r2 of dosages for random marker pairs, spline as in `GWASpoly::LD.plot`) | `CH2_SNP_LD_Summary.R`, `ld_*.py` |
 | `05_GWAS/e_checks` | Recompute Table S1 counts, Table 3 scores and R2 from the saved outputs | `CH2_Check_*.R` |
 | `06_candidate_genes` | Genes in the 'Hillquist' v1.2 annotation near the peak markers, by dormancy/flowering gene class; locus-zoom plots | `Dormancy_Gene_Scan.R`, `LocusZoom_and_CandidateGenes.R` |
@@ -98,18 +98,65 @@ Made by `05_GWAS/a_phenotypes_DAPC_state/CH2_Final_GWAS_NoLug_QK.R` (PCA, DAPC) 
 
 ### 05 GWAS
 
+Results below are from the manuscript re-run on the 13,381-SNP set (13,229 polymorphic markers tested; 1,000
+permutations per trait and model, finished 29 Dec 2026). They replace the thesis (12,740-marker) results.
+
 ![Manhattan, field budbreak](docs/figures/fig08_manhattan_field.png)
-Field 10% (a) and 90% (b) budbreak: additive (circles) and 1-dom (triangles) models, dashed lines are the
-1,000-permutation thresholds (Fig. 8). The forcing experiments (Figs. 9 to 11) are drawn the same way:
+Field 10% (a) and 90% (b) budbreak: additive (circles) and 1-dom (triangles) models, dotted lines are the
+1,000-permutation thresholds (Fig. 8). The forcing experiments are drawn the same way:
+
+![Manhattan, forcing Exp 1](docs/figures/fig09_manhattan_forced_exp1.png)
+Forced budbreak, Exp. 1.1 (40 h) and 1.2 (112 h) (Fig. 9).
+
+![Manhattan, forcing Exp 2](docs/figures/fig10_manhattan_forced_exp2.png)
+Forced budbreak, Exp. 2.1 (186 h) and 2.2 (338 h) (Fig. 10).
 
 ![Manhattan, all forcing experiments](docs/figures/fig11_manhattan_forced_all.png)
+Forced budbreak, all four experiments combined (Fig. 11).
 
-Made by `05_GWAS/c_figures_and_tables/Fig_Manhattan_stacked_final.R` from the saved permutation results of
-`05_GWAS/b_permutation_GWAS/CH2_Permutation_GWAS_RESCUED.R`.
+**Permutation thresholds** (-log10 p, genome-wide alpha = 0.05) and genomic inflation (lambda, all chromosomes):
 
-![QQ plots by chromosome](docs/figures/figS1_QQ_by_chromosome.png)
-QQ plots for all chromosomes and each chromosome, with genomic inflation per model (Figs. S1 to S4).
-Made by `05_GWAS/c_figures_and_tables/CH2_Plots_and_Master_Table.R`.
+| Run | Genotypes | Threshold additive | Threshold 1-dom (alt) | Threshold 1-dom (ref) | Lambda additive | Lambda 1-dom (alt) | Lambda 1-dom (ref) |
+|---|---|---|---|---|---|---|---|
+| Field 10% budbreak | 380 | 4.64 | 4.11 | 4.57 | 1.65 | 2.02 | 1.48 |
+| Field 90% budbreak | 380 | 4.65 | 3.92 | 4.61 | 1.88 | 2.23 | 1.69 |
+| Forced, Exp. 1.1 (40 h) | 204 | 5.09 | 5.45 | 5.43 | 1.44 | 1.45 | 1.34 |
+| Forced, Exp. 1.2 (112 h) | 204 | 5.67 | 6.55 | 6.20 | 1.65 | 1.68 | 1.68 |
+| Forced, Exp. 2.1 (186 h) | 194 | 5.73 | 6.89 | 6.25 | 1.17 | 0.80 | 1.16 |
+| Forced, Exp. 2.2 (338 h) | 184 | 4.87 | 4.72 | 4.80 | 1.46 | 1.38 | 1.48 |
+| Forced, all four experiments | 299 | 5.14 | 5.19 | 5.06 | 1.56 | 1.16 | 1.59 |
+
+Lambda is above 1 under LOCO kinship, as expected when the tested chromosome is left out of K. The permutation
+thresholds are computed under the same model, so they rise with the inflation; fixed thresholds (Bonferroni,
+M.eff) would not.
+
+**QTL** (lead markers of all runs grouped within 10 Mb; the strongest association in each region):
+
+| Chromosome | Region (Mb) | Traits significant | Strongest association | -log10(p) | R2 |
+|---|---|---|---|---|---|
+| Ra01 | 0.1 to 6.8 | Forcing Exp. 1.1, 1.2, all four; field 90% | 144,240 bp, 1-dom, all four experiments | 11.65 | 0.16 to 0.21 |
+| Ra02 | 34.0 | Forcing Exp. 1.1 | 33,970,606 bp, 1-dom | 5.71 | 0.11 |
+| Ra03 | 2.2 to 6.6 | Field 10% and 90% | 2,190,906 bp, additive, field 10% | 9.38 | 0.10 |
+| Ra03 | 25.2 to 41.6 | Field 10% and 90%; forcing Exp. 2.2, all four | 34,005,659 bp, additive, all four experiments | 5.84 | up to 0.12 |
+| Ra04 | 25.1 | Forcing, all four | 25,059,349 bp, 1-dom | 6.69 | 0.09 |
+| Ra05 | 1.7 | Forcing Exp. 2.1 | 1,650,531 bp, additive | 7.24 | 0.14 |
+| Ra05 | 33.7 to 37.5 | Field 10% and 90%; forcing Exp. 2.2 | 34,742,178 bp, 1-dom, field 90% | 12.99 | 0.14 |
+| Ra06 | 41.5 | Forcing Exp. 1.1 | 41,542,582 bp, additive | 5.24 | 0.10 |
+| Ra07 | 29.4 to 33.2 | Field 10% and 90% | 31,735,056 bp, additive, field 10% | 6.14 | 0.07 |
+
+The three main loci are Ra01 (forced budbreak, chilling requirement) and Ra03 and Ra05 (field budbreak).
+R2 is from the one-marker model (GWASpoly `fit.QTL`, Q fixed).
+
+Made by `05_GWAS/c_figures_and_tables/CH2_Plots_and_Master_Table_13381.R` from the saved permutation results of
+`05_GWAS/b_permutation_GWAS/CH2_Permutation_GWAS_13381.R`.
+
+![QQ plots, field](docs/figures/figS1_QQ_field_10_90.png)
+QQ plots for field 10% (top) and 90% (bottom) budbreak, all chromosomes and each chromosome, with lambda per
+model (Fig. S1). The forcing experiments follow the same layout:
+[Exp. 1.1 and 1.2 (Fig. S2)](docs/figures/figS2_QQ_forcing_Exp1.png),
+[Exp. 2.1 and 2.2 (Fig. S3)](docs/figures/figS3_QQ_forcing_Exp2.png),
+[all four experiments (Fig. S4)](docs/figures/figS4_QQ_forcing_all.png).
+Made by `CH2_Plots_and_Master_Table_13381.R` (one QQ panel set per run, stacked two per figure).
 
 ![LD decay](docs/figures/figS5_LD_decay.png)
 LD decay: r2 falls to 0.1 at about 2 Mb, which sets the candidate-gene window (Fig. S5).
@@ -132,7 +179,7 @@ Neighbor-joining tree of all 179 MADS-box proteins with the SVP/DAM clade shaded
 Made by `07_phylogeny_SVP_DAM/FigS6_MADS_NJ_tree.py`.
 
 `RESCUED` in a file name marks the thesis analysis on the 12,740-marker set. `13381` marks the manuscript
-re-run on the separate-updog merged set, which replaces it as the primary analysis once its permutations finish.
+re-run on the separate-updog merged set, which is now the primary analysis.
 
 ## Running the code
 
